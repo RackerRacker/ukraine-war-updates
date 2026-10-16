@@ -1,0 +1,41 @@
+# Builds the desktop app on GitHub's machines: the Mac version needs a Mac, so this is
+# how to get one without owning a Mac. Run it from the repository's Actions tab
+# ("Build desktop apps" → "Run workflow"), or push a tag like v1.0.1.
+# The finished installers appear under the run's "Artifacts".
+name: Build desktop apps
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            script: dist:mac
+            files: |
+              dist/*.dmg
+              dist/*-mac.zip
+          - os: windows-latest
+            script: dist:win
+            files: dist/*.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run ${{ matrix.script }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false' # no paid signing certificates; use ad-hoc / unsigned builds
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ukraine-war-updates-${{ runner.os }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error

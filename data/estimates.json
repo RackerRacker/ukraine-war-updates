@@ -1,0 +1,60 @@
+{
+  "_comment": "Curated figures that are not published as machine-readable feeds. Each entry carries its date and source. Update by editing this file; the app shows the 'date' next to each figure so stale numbers are visible.",
+  "lastReviewed": "2026-10-10",
+
+  "russianLosses": [
+    { "who": "UK Chief of the Defence Staff", "country": "UK", "killed": "500,000+", "casualties": "~1.5 million", "date": "2026-09", "source": "AP via Arkansas Democrat-Gazette", "url": "https://www.arkansasonline.com/news/2026/sep/12/uk-official-gives-casualty-estimate/", "note": "Air Chief Marshal Sir Richard Knighton, speaking in Kyiv." },
+    { "who": "GCHQ Director", "country": "UK", "killed": "~500,000", "casualties": null, "date": "2026-05", "source": "Defense News", "url": "https://www.defensenews.com/global/europe/2026/05/29/nearly-500000-russian-soldiers-killed-in-ukraine-top-uk-intel-chief-says/", "note": "Fatalities only." },
+    { "who": "UK Ministry of Defence", "country": "UK", "killed": null, "casualties": "~1,168,000", "date": "2025-12", "source": "Russia Matters war report card", "url": "https://www.russiamatters.org/news/russia-ukraine-war-report-card/russia-ukraine-war-report-card-jan-28-2026", "note": "Killed and wounded. Defence Intelligence draws partly on Ukrainian reporting." },
+    { "who": "CSIS", "country": "US (think tank)", "killed": null, "casualties": "~1.4 million", "date": "2026-07", "source": "CSIS via Politics Today", "url": "https://politicstoday.org/csis-report-says-russian-losses-exceed-1-4-million-as-war-enters-fifth-year/", "note": "Killed, wounded and missing." },
+    { "who": "US Director of National Intelligence", "country": "US", "killed": null, "casualties": "750,000+", "date": "2025-03", "source": "Russia Matters war report card", "url": "https://www.russiamatters.org/news/russia-ukraine-war-report-card/russia-ukraine-war-report-card-aug-12-2026", "note": "Most recent public US intelligence-community figure found." },
+    { "who": "Mediazona & BBC Russian (named dead)", "country": "Independent media", "killed": "~276,000 named", "casualties": null, "date": "2026-10-09", "source": "Mediazona", "url": "https://en.zona.media/article/2022/05/20/casualties_eng", "note": "Deaths confirmed by name from public sources. A floor, not an estimate; the outlets say it may cover only 45–65% of actual deaths." }
+  ],
+
+  "ukrainianLosses": [
+    { "who": "President Zelensky", "country": "Ukraine", "killed": "~50,000", "casualties": "~400,000 wounded", "date": "2026-07", "source": "Ukrainska Pravda", "url": "https://www.pravda.com.ua/eng/news/2026/07/31/8046685/", "note": "Official figure; lower than the 55,000 he cited in February 2026. Excludes the missing." },
+    { "who": "President Zelensky", "country": "Ukraine", "killed": "55,000", "casualties": null, "date": "2026-02", "source": "Al Jazeera", "url": "https://aljazeera.com/news/2026/2/5/zelenskyy-reveals-55000-ukrainian-soldiers-killed-fighting-against-russia", "note": "Said a large number were also missing." },
+    { "who": "CSIS", "country": "US (think tank)", "killed": "125,000–150,000", "casualties": "525,000–625,000", "date": "2026-07", "source": "Russia Matters war report card", "url": "https://www.russiamatters.org/news/russia-ukraine-war-report-card/russia-ukraine-war-report-card-aug-5-2026", "note": "Killed, wounded and missing." },
+    { "who": "Gen. Christopher Cavoli (former SACEUR)", "country": "US", "killed": "~150,000", "casualties": null, "date": "2026-07", "source": "Russia Matters war report card", "url": "https://www.russiamatters.org/news/russia-ukraine-war-report-card/russia-ukraine-war-report-card-aug-5-2026", "note": "" },
+    { "who": "UALosses project (named dead)", "country": "Independent", "killed": "92,000+ named", "casualties": "89,000+ missing", "date": "2026-02", "source": "Meduza", "url": "https://meduza.io/en/news/2026/02/05/zelensky-says-55-000-ukrainian-soldiers-have-died-in-the-full-scale-war-with-russia-open-source-data-suggests-a-higher-toll", "note": "Deaths confirmed by name from public sources; a floor." }
+  ],
+
+  "displacement": [
+    { "label": "Refugees from Ukraine recorded globally", "value": "5,923,870", "date": "2026-02-19", "source": "UNHCR", "url": "https://data.unhcr.org/en/documents/download/121256" },
+    { "label": "Internally displaced inside Ukraine", "value": "3.9 million", "date": "2026-06", "source": "IOM", "url": "https://www.iom.int/news/39-million-people-displaced-ukraine-families-struggle-cope-iom-report-finds" },
+    { "label": "People in need of humanitarian aid (2026)", "value": "10.8 million", "date": "2026-01", "source": "UN OCHA, HNRP 2026", "url": "https://ukraine.un.org/en/node/308290" },
+    { "label": "People targeted for aid (2026)", "value": "4.1 million", "date": "2026-01", "source": "UN OCHA, HNRP 2026", "url": "https://humanitarianaction.info/plan/1515/document/ukraine-humanitarian-needs-and-response-plan-2026/article/22-planned-reach-and-people-prioritized" }
+  ],
+
+  "children": [
+    { "label": "Verified cases of children deported or forcibly transferred", "value": "20,651", "date": "2026-10", "source": "Government of Ukraine via Ukrinform", "url": "https://www.ukrinform.net/amp/rubric-society/4169199-ukraine-confirms-20000-instances-of-illegal-deportation-and-forced-transfer-of-ukrainian-children-by-russia.html", "note": "Russian officials' own statements have cited far higher numbers of 'evacuated' children." },
+    { "label": "Children returned to Ukraine", "value": "2,665", "date": "2026-10-07", "source": "Ukrainian Parliament Commissioner for Human Rights via Ukrinform", "url": "https://www.ukrinform.net/rubric-society/4172374-ukraine-returns-2665-children-taken-by-russia.html" },
+    { "label": "Children listed as missing", "value": "2,363", "date": "2026-10-07", "source": "Children of War portal (Ukraine)", "url": "https://childrenofwar.gov.ua/en/" },
+    { "label": "Transfers individually verified by the UN Commission of Inquiry", "value": "1,205", "date": "2026-03", "source": "UN News", "url": "https://news.un.org/en/story/2026/03/1167122", "note": "The Commission found these deportations amount to crimes against humanity." }
+  ],
+
+  "warCrimes": [
+    { "label": "War crimes recorded by Ukraine's Prosecutor General (cumulative)", "value": "211,000", "date": "2026-02", "source": "Prosecutor General (Le Monde interview)", "url": "https://slovoproslovo.info/en/211-000-war-crimes-in-four-years-ukraine-s-prosecutor-general-on-the-scale-of-russian-aggression/" },
+    { "label": "New war-crimes cases opened, June 2025 – June 2026", "value": "68,900", "date": "2026-06", "source": "UNN", "url": "https://unn.ua/en/news/over-the-year-the-prosecutor-generals-office-sent-258-cases-of-war-crimes-in-ukraine-to-court-97-people-have-already-been-found-guilty" },
+    { "label": "People convicted of war crimes in that year", "value": "97", "date": "2026-06", "source": "UNN", "url": "https://unn.ua/en/news/over-the-year-the-prosecutor-generals-office-sent-258-cases-of-war-crimes-in-ukraine-to-court-97-people-have-already-been-found-guilty", "note": "Many are in absentia. 258 cases were sent to court." }
+  ],
+
+  "timeline": [
+    { "date": "2022-02-26", "track": "ICJ", "title": "Ukraine files genocide case against Russia at the ICJ", "body": "Ukraine argues Russia falsely accused it of genocide in Donbas and used that claim as a pretext for invasion.", "url": "https://www.icj-cij.org/case/182" },
+    { "date": "2022-03-02", "track": "ICC", "title": "ICC Prosecutor opens investigation", "body": "Opened after referrals from 39 states, covering war crimes, crimes against humanity and genocide in Ukraine.", "url": "https://www.icc-cpi.int/situations/ukraine" },
+    { "date": "2022-03-16", "track": "ICJ", "title": "ICJ orders Russia to suspend military operations", "body": "Provisional measures order. Russia did not comply.", "url": "https://www.icj-cij.org/case/182" },
+    { "date": "2022-04-14", "track": "National", "title": "Ukraine's parliament recognises Russia's actions as genocide", "body": "Several other national parliaments passed similar resolutions in 2022–23. These are political declarations, not court findings.", "url": null },
+    { "date": "2023-03-17", "track": "ICC", "title": "ICC arrest warrants for Vladimir Putin and Maria Lvova-Belova", "body": "For the war crime of unlawful deportation and transfer of children from occupied areas of Ukraine to Russia.", "url": "https://www.icc-cpi.int/situations/ukraine" },
+    { "date": "2024-02-02", "track": "ICJ", "title": "ICJ narrows Ukraine's genocide case", "body": "The Court rejected most of Ukraine's claims at the preliminary stage, keeping only the question of whether Ukraine itself committed genocide in Donbas.", "url": "https://www.icj-cij.org/case/182" },
+    { "date": "2024-03-05", "track": "ICC", "title": "ICC warrants for two Russian commanders", "body": "Sergei Kobylash and Viktor Sokolov, over missile strikes on Ukraine's electrical infrastructure.", "url": "https://www.icc-cpi.int/situations/ukraine" },
+    { "date": "2024-06-25", "track": "ICC", "title": "ICC warrants for Sergei Shoigu and Valery Gerasimov", "body": "Over the campaign of strikes on Ukrainian energy infrastructure.", "url": "https://www.icc-cpi.int/situations/ukraine" },
+    { "date": "2025-03", "track": "UN", "title": "UN Commission of Inquiry: torture and enforced disappearances are crimes against humanity", "body": "Findings on Russian authorities' treatment of detained civilians and prisoners of war.", "url": "https://www.ohchr.org/en/hr-bodies/hrc/iicihr-ukraine/index" },
+    { "date": "2025-06-25", "track": "Tribunal", "title": "Agreement signed to create a Special Tribunal for the Crime of Aggression", "body": "Signed by Ukraine and the Council of Europe. The ICC cannot prosecute Russia's leaders for aggression itself; this tribunal is meant to fill that gap.", "url": "https://www.president.gov.ua/en/news/specialnij-tribunal-shodo-zlochinu-agresiyi-proti-ukrayini-k-103913" },
+    { "date": "2025-12", "track": "ICJ", "title": "ICJ admits Russia's counter-claims", "body": "By 11 votes to 4. Ukraine's reply is due 7 December 2026; Russia's by 7 December 2027.", "url": "https://opiniojuris.org/2026/02/24/icjs-recent-order-in-ukraine-v-russia-genocide-case-declaratory-relief-asymmetric-counter-claims-and-direct-connection-requirement/" },
+    { "date": "2026-01-24", "track": "Tribunal", "title": "EU and Council of Europe set up the tribunal's advance team", "body": "An advance team began work in The Hague and Strasbourg; the EU allocated €10 million.", "url": "https://enlargement.ec.europa.eu/news/eu-and-council-europe-agree-set-advance-team-special-tribunal-crime-aggression-against-ukraine-2026-01-24_en" },
+    { "date": "2026-03", "track": "UN", "title": "UN inquiry finds deportation of Ukrainian children is a crime against humanity", "body": "The Commission verified 1,205 cases of children deported or transferred.", "url": "https://news.un.org/en/story/2026/03/1167122" },
+    { "date": "2026-05-11", "track": "Sanctions", "title": "EU sanctions 16 people and 7 entities over child deportations", "body": "", "url": "https://www.consilium.europa.eu/en/press/press-releases/2026/05/11/ukrainian-children-unlawfully-deported-and-forcibly-transferred-to-russia-eu-sanctions-16-individuals-and-seven-entities/" },
+    { "date": "2026-05-15", "track": "Tribunal", "title": "36 countries back the Special Tribunal", "body": "The Council of Europe's Committee of Ministers approved the legal basis. Judge selection is expected by the end of 2026, but cases are unlikely before late 2027.", "url": "https://www.france24.com/en/europe/20260515-36-countries-approve-creation-of-special-ukraine-tribunal-prosecute-russia" },
+    { "date": "2026-12-07", "track": "ICJ", "title": "Upcoming: Ukraine's filing due on Russia's counter-claims", "body": "", "url": "https://www.icj-cij.org/case/182", "upcoming": true }
+  ]
+}

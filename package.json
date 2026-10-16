@@ -1,0 +1,94 @@
+{
+  "name": "ukraine-war-updates",
+  "version": "1.0.0",
+  "description": "Desktop dashboard tracking the war in Ukraine: AI daily briefing, front line, losses, civilians, aid, war crimes and live news.",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "node server.js",
+    "app": "electron .",
+    "icon": "node scripts/make-icon.js",
+    "dist": "electron-builder --win --publish never",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:mac": "electron-builder --mac --publish never"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.133.0"
+  },
+  "devDependencies": {
+    "electron": "^44.7.0",
+    "electron-builder": "^26.15.3"
+  },
+  "allowScripts": {
+    "electron-winstaller@5.4.0": true
+  },
+  "author": "Ukraine War Updates",
+  "build": {
+    "appId": "local.ukrainewarupdates.app",
+    "productName": "Ukraine War Updates",
+    "directories": {
+      "output": "dist",
+      "buildResources": "electron"
+    },
+    "files": [
+      "server.js",
+      "feeds.js",
+      "classify.js",
+      "lib/**",
+      "public/**",
+      "data/estimates.json",
+      "electron/**",
+      "package.json",
+      "!data/cache/**",
+      "!data/briefings/**",
+      "!data/settings.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "electron/icon.png",
+      "artifactName": "${productName} Setup ${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Ukraine War Updates"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "icon": "electron/icon-mac.png",
+      "category": "public.app-category.news",
+      "identity": "-",
+      "artifactName": "${productName}-${version}-mac.${ext}",
+      "hardenedRuntime": false,
+      "darkModeSupport": true
+    },
+    "dmg": {
+      "title": "${productName} ${version}"
+    }
+  }
+}

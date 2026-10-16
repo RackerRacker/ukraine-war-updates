@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ukraine War Updates</title>
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="vendor/leaflet.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="flag"><i></i><i></i></span>
+      <div>
+        <h1>Ukraine War Updates</h1>
+        <p class="sub"><span class="live"></span> <span id="updated">Loading…</span></p>
+      </div>
+    </div>
+    <nav id="nav" aria-label="Sections">
+      <a href="#overview">Overview</a>
+      <a href="#briefing">Daily Briefing</a>
+      <a href="#news">News</a>
+      <a href="#front">Front Line</a>
+      <a href="#losses">Losses</a>
+      <a href="#humanitarian">Civilians &amp; Aid</a>
+      <a href="#justice">War Crimes &amp; Justice</a>
+      <a href="#sources">Sources</a>
+    </nav>
+  </header>
+
+  <!-- ============ OVERVIEW ============ -->
+  <section class="page" id="page-overview">
+    <div class="tiles" id="ov-tiles"></div>
+    <div class="card brief-teaser" id="ov-brief" hidden>
+      <div class="card-head"><h3>Today's briefing</h3><a href="#briefing">Read the full briefing →</a></div>
+      <div class="prose" id="ov-brief-body"></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><h3>Latest front-line changes</h3><a href="#front">Map →</a></div>
+        <ul class="changes" id="ov-changes"></ul>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Top headlines</h3><a href="#news">All news →</a></div>
+        <ol class="mini-stories" id="ov-news"></ol>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><h3>Occupied territory over time</h3><a href="#front">Details →</a></div>
+        <div class="chart-box"><canvas id="ov-area-chart"></canvas></div>
+        <p class="fine" id="ov-area-note"></p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Latest analysis</h3></div>
+        <ol class="mini-stories" id="ov-analysis"></ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BRIEFING ============ -->
+  <section class="page" id="page-briefing">
+    <div class="brief-layout">
+      <article class="card brief">
+        <div class="brief-head">
+          <div>
+            <h2 id="brief-title">Daily Briefing</h2>
+            <p class="fine" id="brief-meta"></p>
+          </div>
+          <div class="brief-actions">
+            <select id="brief-date" title="Past briefings"></select>
+            <button id="brief-regen">↻ Regenerate</button>
+          </div>
+        </div>
+        <div id="brief-status"></div>
+        <div class="prose" id="brief-body"></div>
+      </article>
+      <aside class="card" id="brief-settings">
+        <h3>Briefing settings</h3>
+        <p class="fine">Claude writes each briefing from the data in this app: front-line changes, losses, UN figures and the last 30 hours of headlines. Generating one uses your Anthropic API key and typically costs a few cents.</p>
+        <form id="key-form" autocomplete="off">
+          <label class="field-label" for="api-key">Anthropic API key</label>
+          <p class="fine" id="key-state"></p>
+          <input id="api-key" type="password" placeholder="sk-ant-…" spellcheck="false">
+          <div class="row">
+            <button type="submit">Save key</button>
+            <button type="button" id="key-clear">Remove key</button>
+          </div>
+        </form>
+        <label class="check"><input type="checkbox" id="auto-daily"> Write a new briefing automatically each day</label>
+        <p class="fine">Get a key at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. It is stored only on this computer and never shown again.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ NEWS ============ -->
+  <section class="page" id="page-news">
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search stories, places, sources…" autocomplete="off">
+      <select id="window" title="Time window">
+        <option value="24">Last 24 hours</option>
+        <option value="72" selected>Last 3 days</option>
+        <option value="168">Last 7 days</option>
+      </select>
+      <button id="refresh" title="Fetch all sources now">↻ Refresh</button>
+    </div>
+    <nav id="tabs" aria-label="Categories"></nav>
+    <div class="split">
+      <div class="feed">
+        <div class="feed-head">
+          <h2 id="feed-title">All updates</h2>
+          <span id="filter-note"></span>
+        </div>
+        <ol id="stories"></ol>
+      </div>
+      <aside>
+        <div class="card">
+          <h3>Places in the news</h3>
+          <p class="hint">Sized by how often each place is mentioned. Click to filter.</p>
+          <div id="news-map" class="map-sm"></div>
+        </div>
+        <div class="card">
+          <h3>Most mentioned</h3>
+          <ul id="hotspots" class="rank"></ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ FRONT ============ -->
+  <section class="page" id="page-front">
+    <div class="tiles" id="front-tiles"></div>
+    <div class="split">
+      <div class="card map-card">
+        <div class="card-head">
+          <h3>Front line</h3>
+          <div class="legend" id="front-legend"></div>
+        </div>
+        <div id="front-map" class="map-lg"></div>
+        <p class="fine">Territory data: <a href="https://deepstatemap.live" target="_blank" rel="noopener">DeepStateMap.live</a>, a Ukrainian open-source mapping project, updated about once a day. Markers show places named in the last 14 days of changes.</p>
+      </div>
+      <aside class="card">
+        <h3>Daily change log</h3>
+        <p class="hint">DeepState's notes on each map update. Click one to zoom to it.</p>
+        <ul class="changes long" id="front-changes"></ul>
+      </aside>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Occupied area (km²)</h3>
+        <div class="chart-box"><canvas id="front-area-chart"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Net change per month (km²)</h3>
+        <div class="chart-box"><canvas id="front-delta-chart"></canvas></div>
+        <p class="fine">Positive = territory newly occupied by Russia; negative = territory regained by Ukraine. Calculated from DeepState snapshots taken about a month apart.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LOSSES ============ -->
+  <section class="page" id="page-losses">
+    <div class="callout">
+      <b>How to read these numbers.</b> Neither side publishes reliable figures for its own losses. Ukraine's General Staff publishes daily claims of Russian losses, which Western officials consider broadly indicative but cannot verify. Western intelligence and think-tank estimates are made at irregular intervals. Counts of named dead (Mediazona/BBC, UALosses) are verified minimums, not totals.
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Russian losses claimed by Ukraine's General Staff</h3><span class="fine" id="losses-asof"></span></div>
+      <div class="loss-grid" id="loss-grid"></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <h3>Claimed losses per month</h3>
+          <select id="loss-metric"></select>
+        </div>
+        <div class="chart-box"><canvas id="loss-chart"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Claimed Russian personnel losses, last 90 days</h3>
+        <div class="chart-box"><canvas id="loss-daily-chart"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Estimates of Russian military losses</h3>
+      <div class="table-wrap"><table class="est" id="est-ru"></table></div>
+    </div>
+    <div class="card">
+      <h3>Estimates of Ukrainian military losses</h3>
+      <div class="table-wrap"><table class="est" id="est-ua"></table></div>
+      <p class="fine">Ukraine does not publish regular figures for its own losses. "Casualties" means killed, wounded and missing unless noted.</p>
+    </div>
+  </section>
+
+  <!-- ============ HUMANITARIAN ============ -->
+  <section class="page" id="page-humanitarian">
+    <h2 class="section-title">Civilian casualties</h2>
+    <div class="tiles" id="civ-tiles"></div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Civilians killed and injured per month</h3>
+        <div class="chart-box"><canvas id="civ-chart"></canvas></div>
+        <p class="fine">Verified by the UN Human Rights Monitoring Mission in Ukraine (HRMMU). These are minimum figures; the real toll is higher, especially in occupied areas the UN cannot access. Each month shows its first published figure; later reports sometimes revise it upward.</p>
+      </div>
+      <div class="card">
+        <h3>Latest UN monthly report</h3>
+        <div id="civ-latest"></div>
+      </div>
+    </div>
+
+    <h2 class="section-title">Displacement &amp; needs</h2>
+    <div class="tiles" id="disp-tiles"></div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Where refugees from Ukraine are</h3>
+        <div class="chart-box tall"><canvas id="ref-chart"></canvas></div>
+        <p class="fine" id="ref-note"></p>
+      </div>
+      <div class="card">
+        <h3>Humanitarian funding</h3>
+        <div id="fund-summary"></div>
+        <h4 class="sub-h">Largest donors to the plan</h4>
+        <div class="chart-box tall"><canvas id="donor-chart"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Humanitarian news</h3><a href="#news" data-goto-cat="humanitarian">More →</a></div>
+      <ol class="mini-stories" id="hum-news"></ol>
+    </div>
+  </section>
+
+  <!-- ============ JUSTICE ============ -->
+  <section class="page" id="page-justice">
+    <div class="callout">
+      <b>Legal terms.</b>
+      <b>War crimes</b> are serious violations of the laws of war, such as attacking civilians, torture or unlawful deportation.
+      <b>Crimes against humanity</b> are widespread or systematic attacks on a civilian population.
+      <b>Genocide</b> requires proof of intent to destroy a national, ethnic, racial or religious group, in whole or in part.
+      <b>Ethnic cleansing</b> is not a separate crime in international law. The term describes forcibly removing a group from an area, which can amount to war crimes or crimes against humanity.
+      Ukraine's parliament and several others have called Russia's actions genocide. As of today, <b>no international court has made a genocide finding</b>. The ICC's warrants concern war crimes, including the deportation of children. A UN inquiry has found that some abuses are crimes against humanity. Russia denies all allegations.
+    </div>
+    <h2 class="section-title">Deported children</h2>
+    <div class="tiles" id="child-tiles"></div>
+    <h2 class="section-title">War crimes investigations</h2>
+    <div class="tiles" id="crime-tiles"></div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Accountability timeline</h3>
+        <div class="track-legend" id="track-legend"></div>
+        <ol class="timeline" id="timeline"></ol>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Latest: war crimes &amp; justice</h3><a href="#news" data-goto-cat="crimes">More →</a></div>
+        <ol class="mini-stories" id="justice-news"></ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SOURCES ============ -->
+  <section class="page" id="page-sources">
+    <div class="card">
+      <h3>Live data sources</h3>
+      <div class="table-wrap"><table class="est">
+        <thead><tr><th>Data</th><th>Source</th><th>How it updates</th></tr></thead>
+        <tbody>
+          <tr><td>Front-line map, occupied area, daily change log</td><td><a href="https://deepstatemap.live" target="_blank" rel="noopener">DeepStateMap.live</a></td><td>Checked every 30 min; DeepState updates about once a day</td></tr>
+          <tr><td>Russian losses claimed by Ukraine</td><td>Ukraine's General Staff, via <a href="https://russianwarship.rip" target="_blank" rel="noopener">russianwarship.rip</a></td><td>Daily</td></tr>
+          <tr><td>Civilian casualties</td><td><a href="https://ukraine.ohchr.org/en/reports/protection-of-civilians" target="_blank" rel="noopener">UN Human Rights Monitoring Mission (HRMMU)</a></td><td>Monthly reports, read automatically</td></tr>
+          <tr><td>Humanitarian funding and donors</td><td><a href="https://fts.unocha.org" target="_blank" rel="noopener">UN OCHA Financial Tracking Service</a></td><td>Checked every 3 h</td></tr>
+          <tr><td>Refugees by host country</td><td><a href="https://www.unhcr.org/refugee-statistics/" target="_blank" rel="noopener">UNHCR Refugee Data Finder</a></td><td>Annual figures</td></tr>
+          <tr><td>News and analysis</td><td>The feeds listed below</td><td>Every 10 min</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <h3>Curated figures</h3>
+      <p>Western intelligence estimates, official statements on Ukrainian losses, deported-children counts, war crimes statistics and the accountability timeline are not published as data feeds. They are kept in <code>data/estimates.json</code>, each with its date and source, and the app shows those dates. Last reviewed: <b id="est-reviewed"></b>.</p>
+    </div>
+    <div class="card">
+      <h3>News feed status</h3>
+      <ul id="sources" class="sources"></ul>
+    </div>
+  </section>
+
+  <footer>
+    This app pulls together public reporting and data. Figures from parties to the war are claims, not verified facts. News is sorted into categories by keyword, so some stories will be in the wrong category. Always check the original source.
+  </footer>
+
+
+  <script src="vendor/leaflet.min.js"></script>
+  <script src="vendor/chart.umd.min.js"></script>
+  <script src="vendor/marked.min.js"></script>
+  <script src="vendor/purify.min.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/news.js"></script>
+  <script src="js/overview.js"></script>
+  <script src="js/briefing.js"></script>
+  <script src="js/front.js"></script>
+  <script src="js/losses.js"></script>
+  <script src="js/humanitarian.js"></script>
+  <script src="js/justice.js"></script>
+  <script src="js/router.js"></script>
+</body>
+</html>
