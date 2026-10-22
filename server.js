@@ -18,7 +18,7 @@ const ESTIMATES = path.join(__dirname, 'data', 'estimates.json');
 const routes = {
   '/api/news': q => getNews(q.has('force')),
   '/api/front': q => getFront(q.has('force')),
-  '/api/front/geojson': () => getFrontGeo(),
+  '/api/front/geojson': q => getFrontGeo(Math.max(0, parseInt(q.get('days'), 10) || 0)),
   '/api/losses': q => getLosses(q.has('force')),
   '/api/humanitarian': q => getHumanitarian(q.has('force')),
   '/api/estimates': async () => JSON.parse(fs.readFileSync(ESTIMATES, 'utf8')), // re-read so edits show without restart
@@ -27,7 +27,11 @@ const routes = {
 
 const postRoutes = {
   '/api/briefing/generate': () => briefing.regenerate(),
-  '/api/settings': body => { const s = settings.update(body); if ('apiKey' in body) briefing.clearError(); return s; },
+  '/api/settings': body => {
+    const s = settings.update(body);
+    if ('apiKey' in body || 'writer' in body) { briefing.clearError(); briefing.autoStart(); } // first-time setup gets today's briefing
+    return s;
+  },
 };
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json' };
@@ -78,12 +82,12 @@ function start(port = 3000) {
     server.listen(port, HOST, () => {
       const actual = server.address().port;
       console.log(`Ukraine War Updates running at http://localhost:${actual}`);
-      // Warm every cache, keep data fresh, and check hourly whether a new day's briefing is due.
-      for (const fn of [getNews, getFront, getLosses, getHumanitarian]) fn().catch(e => console.error(e.message));
+      // Warm every cache and keep data fresh. Once the caches are warm, write today's briefing if
+      // there isn't one yet: this is the only automatic run, so it happens once a day, at app start.
+      const warm = [getNews, getFront, getLosses, getHumanitarian].map(fn => fn().catch(e => console.error(e.message)));
+      Promise.all(warm).then(() => briefing.autoStart());
       setInterval(() => getNews().catch(() => {}), 10 * 60e3);
       setInterval(() => getFront().catch(() => {}), 30 * 60e3);
-      setTimeout(() => briefing.status(), 90e3); // after caches are warm
-      setInterval(() => briefing.status(), 60 * 60e3);
       resolve(actual);
     });
   });

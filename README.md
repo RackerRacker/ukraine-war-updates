@@ -42,7 +42,7 @@ Requires Node 18+.
 | **Overview** | Headline numbers, the bottom line of today's briefing, latest front-line changes, top headlines, ISW analysis | All of the below |
 | **Daily Briefing** | A situation report Claude writes once a day from everything in the app: front-line changes, losses, UN figures, funding and the last 30 hours of headlines. Past briefings are kept. | Claude API (`claude-opus-5-5`) with your Anthropic API key |
 | **News** | 19 feeds, auto-categorised (Frontline, Offensives, Strikes, Diplomacy, Aid & Sanctions, Humanitarian, War Crimes & Justice, Inside Russia, Analysis), search, places map | RSS/Atom, live |
-| **Front Line** | DeepState territory map (occupied / pre-2022 / contested / liberated), daily change log, occupied area since mid-2022, net change per month | [DeepStateMap.live](https://deepstatemap.live) API, live |
+| **Front Line** | DeepState territory map (occupied / pre-2022 / contested / liberated) with an outline of the front a week to a year ago for comparison, daily change log, occupied area since mid-2022, net change per month | [DeepStateMap.live](https://deepstatemap.live) API, live |
 | **Losses** | Ukraine's General Staff claims of Russian losses (15 categories, daily and monthly), plus a comparison of UK, US, think-tank, Ukrainian and independent estimates for both sides | [russianwarship.rip](https://russianwarship.rip) API (live) + `data/estimates.json` |
 | **Civilians & Aid** | UN-verified civilian casualties by month, refugees by host country, IDPs, people in need, UN aid plan funding and top donors | UN HRMMU reports, UNHCR API, OCHA FTS API (live) + estimates file |
 | **War Crimes & Justice** | Deported children, war crimes investigations, ICC / ICJ / Special Tribunal / UN timeline, related news | `data/estimates.json` + live news |
@@ -50,11 +50,16 @@ Requires Node 18+.
 
 ## Daily briefing
 
-Add an Anthropic API key (from console.anthropic.com) under **Daily Briefing → Briefing settings**, or set `ANTHROPIC_API_KEY`. In the desktop app the key is encrypted using Windows' built-in protection, and the UI never shows it again.
+Claude writes the briefing in one of two ways, chosen under **Daily Briefing → Briefing settings → Written with**:
 
-- Today's briefing is written automatically the first time the app runs each day; you can turn this off. **Regenerate** writes a fresh one.
-- Each briefing is one API call of roughly 20–30k input tokens, typically a few cents.
-- If the model declines a request, the API retries it on a fallback model (`fallbacks: "default"`).
+- **Claude Code on this computer:** if the `claude` CLI is installed and signed in, the app runs it (`claude -p`) with tools, hooks, MCP servers and CLAUDE.md files turned off. It uses whatever the CLI is signed in with, such as a Pro/Max plan, so no API key is needed. A briefing uses about 25–30k tokens of that plan's allowance.
+- **Anthropic API key** (from console.anthropic.com), or `ANTHROPIC_API_KEY`. In the desktop app the key is encrypted using the OS's built-in protection, and the UI never shows it again.
+- **Automatic** (the default) uses the API key if one is set, otherwise Claude Code.
+
+- Today's briefing is written once, when the app opens, if there isn't one for today yet (by your local date). It is not rewritten while the app stays open; **Regenerate** writes a fresh one at any time. You can turn the automatic briefing off.
+- Each briefing is also given the previous one (if it's from the last few days), so it can lead with what has changed and follow up on yesterday's "What to watch".
+- Each briefing reads roughly 20–32k tokens of input. With an API key that typically costs a few cents.
+- With an API key, if the model declines a request, the API retries it on a fallback model (`fallbacks: "default"`).
 - The briefing is AI-generated and attributes claims to their sources. Check important claims against the originals.
 
 The server only listens on 127.0.0.1, and its write endpoints reject requests from other websites.
@@ -63,11 +68,13 @@ The server only listens on 127.0.0.1, and its write endpoints reject requests fr
 
 - `server.js`: HTTP server and API routes (`/api/news`, `/api/front`, `/api/front/geojson`, `/api/losses`, `/api/humanitarian`, `/api/estimates`, `/api/briefing`, `/api/settings`)
 - `electron/main.js`: desktop app wrapper; `scripts/make-icon.js` generates the icon
-- `lib/`: one module per data source (`news`, `deepstate`, `losses`, `humanitarian`), plus `briefing` (prompt and Claude call), `settings` (API key storage), `rss` and `util`
+- `lib/`: one module per data source (`news`, `deepstate`, `losses`, `humanitarian`), plus `briefing` (prompt and Claude call), `claude-cli` (running the local Claude Code CLI), `settings` (API key and writer choice), `rss` and `util`
 - `feeds.js`: news sources. Add a feed by adding an entry.
 - `classify.js`: category keywords and the places used for the news map
 - `data/estimates.json`: **curated figures that need manual updates.** These are official and expert estimates that aren't published as data feeds. Every entry has a date and source link, and the UI shows the date.
 - `public/`: frontend, with one script per page in `public/js/`. Leaflet, Chart.js, marked and DOMPurify are bundled in `public/vendor/`.
+
+The last good set of news is saved to disk, so the app shows it straight away on launch and keeps showing it if you're offline (the header says so).
 
 ## Caveats
 

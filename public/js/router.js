@@ -21,7 +21,12 @@ async function headerStatus() {
   try {
     const n = await API.get('news');
     const ok = n.sources.filter(s => s.ok).length;
-    $('#updated').textContent = `Live · news updated ${new Date(n.updated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · ${ok}/${n.sources.length} feeds online`;
+    const d = new Date(n.updated);
+    const when = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + (Date.now() - d > 20 * 3600e3 ? ' ' + fmtDate(n.updated, { day: 'numeric', month: 'short' }) : '');
+    $('#updated').textContent = n.stale ? `Offline · showing news saved at ${when}`
+      : n.cached ? `Refreshing… showing news saved at ${when}`
+      : `Live · news updated ${when} · ${ok}/${n.sources.length} feeds online`;
+    if (n.cached) setTimeout(() => { delete API.cache.news; headerStatus(); }, 20e3); // pick up the fresh copy
   } catch { $('#updated').textContent = 'Could not reach the server. Is it still running?'; }
 }
 

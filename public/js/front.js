@@ -1,6 +1,6 @@
 // Front Line page: DeepState map, daily change log, occupied-area history.
 const Front = (() => {
-  let map, layers = {}, changeLayer;
+  let map, layers = {}, changeLayer, compareLayer;
   const KINDS = {
     occupied: { label: 'Occupied since 2022', color: '--occupied', opacity: .45, on: true },
     'occupied-pre2022': { label: 'Occupied before 2022', color: '--occupied-pre', opacity: .5, on: true },
@@ -34,6 +34,30 @@ const Front = (() => {
       const layer = kind === 'changes' ? changeLayer : layers[kind];
       e.target.checked ? layer.addTo(map) : map.removeLayer(layer);
     });
+    $('#front-compare').addEventListener('change', e => compare(+e.target.value));
+  }
+
+  // Outline of the occupied area N days ago, drawn over today's map: red outside the line is new
+  // Russian gains; dashed line with no red inside it is ground Ukraine has regained.
+  async function compare(days) {
+    compareLayer?.remove();
+    compareLayer = null;
+    const note = $('#front-compare-note');
+    note.textContent = '';
+    if (!days) return;
+    note.textContent = 'Loading snapshot…';
+    try {
+      const [past, front] = await Promise.all([API.get('front/geojson?days=' + days), API.get('front')]);
+      if (+$('#front-compare').value !== days) return; // changed again while loading
+      compareLayer = L.geoJSON(past, {
+        style: { color: css('--compare'), weight: 2, dashArray: '5 5', fill: false, opacity: .95 },
+        interactive: false,
+      }).addTo(map);
+      const d = front.occupiedKm2 - past.occupiedKm2;
+      note.innerHTML = `<span class="sw dashed"></span> Occupied on ${esc(fmtDate(past.date))}. Net change since: <b>${d > 0 ? '+' : d < 0 ? '−' : '±'}${fmt(Math.abs(d))} km²</b> ${d > 0 ? '(Russian gains)' : d < 0 ? '(Ukrainian gains)' : ''}`;
+    } catch (e) {
+      note.textContent = "Couldn't load that snapshot: " + e.message;
+    }
   }
 
   function monthlyDeltas(history) {

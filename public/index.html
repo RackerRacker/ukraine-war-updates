@@ -78,7 +78,14 @@
       </article>
       <aside class="card" id="brief-settings">
         <h3>Briefing settings</h3>
-        <p class="fine">Claude writes each briefing from the data in this app: front-line changes, losses, UN figures and the last 30 hours of headlines. Generating one uses your Anthropic API key and typically costs a few cents.</p>
+        <p class="fine">Claude writes each briefing from the data in this app: front-line changes, losses, UN figures and the last 30 hours of headlines.</p>
+        <fieldset class="writer" id="writer">
+          <legend class="field-label">Written with</legend>
+          <label class="check"><input type="radio" name="writer" value="auto"> Automatic <span class="fine">(API key if set, otherwise Claude Code)</span></label>
+          <label class="check"><input type="radio" name="writer" value="api"> Anthropic API key <span class="fine">(a few cents per briefing)</span></label>
+          <label class="check"><input type="radio" name="writer" value="cli"> Claude Code on this computer <span class="fine">(uses its sign-in, e.g. your Pro/Max plan)</span></label>
+          <p class="fine" id="writer-state"></p>
+        </fieldset>
         <form id="key-form" autocomplete="off">
           <label class="field-label" for="api-key">Anthropic API key</label>
           <p class="fine" id="key-state"></p>
@@ -88,7 +95,7 @@
             <button type="button" id="key-clear">Remove key</button>
           </div>
         </form>
-        <label class="check"><input type="checkbox" id="auto-daily"> Write a new briefing automatically each day</label>
+        <label class="check"><input type="checkbox" id="auto-daily"> Write a briefing when the app opens, once a day</label>
         <p class="fine">Get a key at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. It is stored only on this computer and never shown again.</p>
       </aside>
     </div>
@@ -136,6 +143,18 @@
         <div class="card-head">
           <h3>Front line</h3>
           <div class="legend" id="front-legend"></div>
+        </div>
+        <div class="compare">
+          <label for="front-compare">Compare with</label>
+          <select id="front-compare">
+            <option value="0">Nothing</option>
+            <option value="7">1 week ago</option>
+            <option value="30">1 month ago</option>
+            <option value="91">3 months ago</option>
+            <option value="182">6 months ago</option>
+            <option value="365">1 year ago</option>
+          </select>
+          <span class="fine" id="front-compare-note"></span>
         </div>
         <div id="front-map" class="map-lg"></div>
         <p class="fine">Territory data: <a href="https://deepstatemap.live" target="_blank" rel="noopener">DeepStateMap.live</a>, a Ukrainian open-source mapping project, updated about once a day. Markers show places named in the last 14 days of changes.</p>

@@ -17,6 +17,12 @@ const Briefing = (() => {
       : 'No key set yet.';
     $('#key-clear').hidden = s.keySource !== 'app';
     $('#auto-daily').checked = s.autoDaily;
+    for (const r of document.querySelectorAll('#writer input')) r.checked = r.value === s.writer;
+    $('#writer-state').textContent = s.activeWriter === 'cli' ? 'Using Claude Code on this computer.'
+      : s.activeWriter === 'api' ? 'Using your Anthropic API key.'
+      : s.writer === 'cli' ? 'Claude Code wasn’t found. Install it from claude.com/code and sign in, then reopen the app.'
+      : s.writer === 'api' ? 'Add an API key below.'
+      : 'Add an API key below, or install Claude Code.';
   }
 
   async function load() {
@@ -28,19 +34,19 @@ const Briefing = (() => {
     renderSettings(st.settings);
     $('#brief-date').innerHTML = st.dates.map(d => `<option value="${d}" ${d === (st.briefing?.date) ? 'selected' : ''}>${d === st.today ? 'Today' : dateLabel(d)}</option>`).join('');
     $('#brief-date').hidden = st.dates.length < 2;
-    $('#brief-regen').disabled = st.generating || !st.settings.hasKey;
+    $('#brief-regen').disabled = st.generating || !st.settings.activeWriter;
 
     const b = st.briefing;
     const status = [];
     if (st.generating) status.push(`<div class="notice"><span class="spinner"></span> Claude is writing ${b?.date === st.today ? 'an updated' : "today's"} briefing. This usually takes 1–3 minutes.</div>`);
     if (st.error) status.push(`<div class="notice error">${esc(st.error)}</div>`);
-    if (!st.settings.hasKey && !b) status.push(`<div class="notice">Add an Anthropic API key in <b>Briefing settings</b> to get an AI-written daily briefing.</div>`);
-    else if (b && b.date !== st.today && !st.generating && !selected) status.push(`<div class="notice">This is the briefing from ${dateLabel(b.date)}. ${st.settings.autoDaily ? '' : 'Click Regenerate to write today’s.'}</div>`);
+    if (!st.settings.activeWriter && !b) status.push(`<div class="notice">Add an Anthropic API key or install Claude Code (see <b>Briefing settings</b>) to get an AI-written daily briefing.</div>`);
+    else if (b && b.date !== st.today && !st.generating && !selected) status.push(`<div class="notice">This is the briefing from ${dateLabel(b.date)}. Click Regenerate to write today’s${st.settings.autoDaily ? ', or it will be written next time the app opens' : ''}.</div>`);
     $('#brief-status').innerHTML = status.join('');
 
     if (b) {
       $('#brief-title').textContent = b.date === st.today ? `Daily Briefing · ${dateLabel(b.date)}` : `Briefing · ${dateLabel(b.date)}`;
-      $('#brief-meta').textContent = `Written by ${b.model} at ${new Date(b.generatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} from ${b.headlineCount} headlines and the live data in this app. AI-generated: check important claims against the sources.`;
+      $('#brief-meta').textContent = `Written by ${b.model}${b.writer === 'cli' ? ' via Claude Code' : ''} at ${new Date(b.generatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} from ${b.headlineCount} headlines and the live data in this app${b.previousDate ? `, following on from the ${fmtDate(b.previousDate, { day: 'numeric', month: 'short' })} briefing` : ''}. AI-generated: check important claims against the sources.`;
       $('#brief-body').innerHTML = render(b.markdown);
     } else {
       $('#brief-title').textContent = 'Daily Briefing';
@@ -65,8 +71,9 @@ const Briefing = (() => {
     const s = await post('/api/settings', { apiKey: key });
     $('#api-key').value = '';
     renderSettings(s);
-    load(); // auto-generates today's briefing if none exists yet
+    load(); // the server starts today's briefing if there isn't one yet
   });
+  $('#writer').addEventListener('change', async e => { renderSettings(await post('/api/settings', { writer: e.target.value })); load(); });
   $('#key-clear').addEventListener('click', async () => { renderSettings(await post('/api/settings', { apiKey: '' })); load(); });
   $('#auto-daily').addEventListener('change', async e => renderSettings(await post('/api/settings', { autoDaily: e.target.checked })));
 
