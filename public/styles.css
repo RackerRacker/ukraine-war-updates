@@ -240,7 +240,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 24px
 .legend .n { color: var(--muted); font-variant-numeric: tabular-nums; }
 .legend .sw-glyph { width: 12px; text-align: center; font-size: 12px; line-height: 1; }
 .pt { background: none; border: 0; }
-.pt-unit { --u: var(--unit, #ff6b6b); position: relative; }
+.pt-unit { --u: var(--unit, #ff6b6b); } /* Leaflet positions markers absolutely; overriding that stacks them in a column */
 .pt-unit i { position: absolute; inset: 2px; background: var(--u); border: 1px solid #0e1116; transform: rotate(45deg); opacity: .9; }
 .pt-unit.pt-hq i { inset: 0; border: 2px solid #fff; }
 .pt-unit.pt-belarus i { background: transparent; border: 2px dashed var(--u); }
