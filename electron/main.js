@@ -8,6 +8,8 @@ const isMac = process.platform === 'darwin';
 //   Windows: %APPDATA%\ukraine-war-updates\data
 //   macOS:   ~/Library/Application Support/ukraine-war-updates/data
 process.env.UWU_DATA_DIR = path.join(app.getPath('userData'), 'data');
+// Windows only shows desktop notifications for an app with an ID; match the installer's appId.
+if (process.platform === 'win32') app.setAppUserModelId('local.ukrainewarupdates.app');
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();

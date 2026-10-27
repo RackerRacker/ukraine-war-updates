@@ -10,6 +10,7 @@ const { getLosses } = require('./lib/losses');
 const { getHumanitarian } = require('./lib/humanitarian');
 const briefing = require('./lib/briefing');
 const settings = require('./lib/settings');
+const alerts = require('./lib/alerts');
 
 const HOST = '127.0.0.1'; // local only: the server can hold an API key
 const PUBLIC = path.join(__dirname, 'public');
@@ -23,13 +24,16 @@ const routes = {
   '/api/humanitarian': q => getHumanitarian(q.has('force')),
   '/api/estimates': async () => JSON.parse(fs.readFileSync(ESTIMATES, 'utf8')), // re-read so edits show without restart
   '/api/briefing': async q => briefing.status(q.get('date')),
+  '/api/alerts': async () => alerts.status(),
 };
 
 const postRoutes = {
   '/api/briefing/generate': () => briefing.regenerate(),
+  '/api/alerts/test': async () => alerts.test(),
   '/api/settings': body => {
     const s = settings.update(body);
     if ('apiKey' in body || 'writer' in body) { briefing.clearError(); briefing.autoStart(); } // first-time setup gets today's briefing
+    if ('alertsToken' in body) alerts.startPolling();
     return s;
   },
 };
@@ -86,7 +90,14 @@ function start(port = 3000) {
       // there isn't one yet: this is the only automatic run, so it happens once a day, at app start.
       const warm = [getNews, getFront, getLosses, getHumanitarian].map(fn => fn().catch(e => console.error(e.message)));
       Promise.all(warm).then(() => briefing.autoStart());
-      setInterval(() => getNews().catch(() => {}), 10 * 60e3);
+      // News is checked for new strike reports each time it refreshes.
+      const newsAlerts = () => getNews().then(n => {
+        alerts.checkNews(n);
+        if (n.cached) setTimeout(newsAlerts, 30e3); // live news is still loading
+      }).catch(() => {});
+      warm[0].then(newsAlerts);
+      setInterval(newsAlerts, 10 * 60e3);
+      alerts.startPolling();
       setInterval(() => getFront().catch(() => {}), 30 * 60e3);
       resolve(actual);
     });

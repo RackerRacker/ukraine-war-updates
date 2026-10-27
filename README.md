@@ -42,7 +42,8 @@ Requires Node 18+.
 | **Overview** | Headline numbers, the bottom line of today's briefing, latest front-line changes, top headlines, ISW analysis | All of the below |
 | **Daily Briefing** | A situation report Claude writes once a day from everything in the app: front-line changes, losses, UN figures, funding and the last 30 hours of headlines. Past briefings are kept. | Claude API (`claude-opus-5-5`) with your Anthropic API key |
 | **News** | 19 feeds, auto-categorised (Frontline, Offensives, Strikes, Diplomacy, Aid & Sanctions, Humanitarian, War Crimes & Justice, Inside Russia, Analysis), search, places map | RSS/Atom, live |
-| **Front Line** | DeepState territory map (occupied / pre-2022 / contested / liberated) with an outline of the front a week to a year ago for comparison, daily change log, occupied area since mid-2022, net change per month | [DeepStateMap.live](https://deepstatemap.live) API, live |
+| **Front Line** | DeepState territory map (occupied / pre-2022 / contested / liberated) with Russian unit positions, attack directions, airfields and current air alerts as layers; an outline of the front a week to a year ago for comparison; your choice of colours and base map; daily change log, occupied area since mid-2022, net change per month | [DeepStateMap.live](https://deepstatemap.live) API, live |
+| **Alerts** | Air-raid alerts in Ukraine now, a log of alerts and strike reports (Ukraine, and Russia with occupied areas), and notification settings | [alerts.in.ua](https://alerts.in.ua) API (free token) + the news feeds |
 | **Losses** | Ukraine's General Staff claims of Russian losses (15 categories, daily and monthly), plus a comparison of UK, US, think-tank, Ukrainian and independent estimates for both sides | [russianwarship.rip](https://russianwarship.rip) API (live) + `data/estimates.json` |
 | **Civilians & Aid** | UN-verified civilian casualties by month, refugees by host country, IDPs, people in need, UN aid plan funding and top donors | UN HRMMU reports, UNHCR API, OCHA FTS API (live) + estimates file |
 | **War Crimes & Justice** | Deported children, war crimes investigations, ICC / ICJ / Special Tribunal / UN timeline, related news | `data/estimates.json` + live news |
@@ -62,13 +63,24 @@ Claude writes the briefing in one of two ways, chosen under **Daily Briefing →
 - With an API key, if the model declines a request, the API retries it on a fallback model (`fallbacks: "default"`).
 - The briefing is AI-generated and attributes claims to their sources. Check important claims against the originals.
 
+## Alerts and notifications
+
+- **Air alerts in Ukraine** come from Ukraine's official alert system via alerts.in.ua, checked every 30 seconds. They need a free token: request one at [alerts.in.ua/api-request](https://alerts.in.ua/api-request), then paste it under **Alerts → Notification settings** (or set `ALERTS_IN_UA_TOKEN`). The token is stored like the API key: encrypted in the desktop app and never shown again.
+- **Strike reports** are news headlines about missile, drone and bomb strikes, sorted into "Ukraine" and "Russia / occupied areas". They need no token, but they only arrive when the news does, so minutes to hours after the event. There is no public alert feed for Russia. Sorting is by keyword, so the odd headline lands in the wrong place.
+- The desktop app shows desktop notifications itself. The website version shows them only while its page is open, after you allow notifications ("Send a test notification").
+- You can choose which kinds to be notified about, which regions count for air alerts, and quiet hours. To avoid floods, more than three at once are summed up in one notification. Repeat reports of the same place within three hours, and stories over two hours old, are listed but not notified.
+
+## Map style
+
+Under the Front Line map, **Map colours & style** offers presets (Default, DeepState style, Colour-blind safe, High contrast, Muted), a colour picker for each layer, a shading slider and four base maps (dark, light, satellite, terrain). The choice is remembered on this computer.
+
 The server only listens on 127.0.0.1, and its write endpoints reject requests from other websites.
 
 ## Files
 
-- `server.js`: HTTP server and API routes (`/api/news`, `/api/front`, `/api/front/geojson`, `/api/losses`, `/api/humanitarian`, `/api/estimates`, `/api/briefing`, `/api/settings`)
+- `server.js`: HTTP server and API routes (`/api/news`, `/api/front`, `/api/front/geojson`, `/api/losses`, `/api/humanitarian`, `/api/estimates`, `/api/briefing`, `/api/alerts`, `/api/settings`)
 - `electron/main.js`: desktop app wrapper; `scripts/make-icon.js` generates the icon
-- `lib/`: one module per data source (`news`, `deepstate`, `losses`, `humanitarian`), plus `briefing` (prompt and Claude call), `claude-cli` (running the local Claude Code CLI), `settings` (API key and writer choice), `rss` and `util`
+- `lib/`: one module per data source (`news`, `deepstate`, `losses`, `humanitarian`), plus `alerts` (air alerts, strike reports and notifications), `briefing` (prompt and Claude call), `claude-cli` (running the local Claude Code CLI), `settings` (API key, writer choice and alert preferences), `rss` and `util`
 - `feeds.js`: news sources. Add a feed by adding an entry.
 - `classify.js`: category keywords and the places used for the news map
 - `data/estimates.json`: **curated figures that need manual updates.** These are official and expert estimates that aren't published as data feeds. Every entry has a date and source link, and the UI shows the date.

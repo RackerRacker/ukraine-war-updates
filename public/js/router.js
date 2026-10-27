@@ -1,6 +1,6 @@
 // Hash-based page switching, header status, sources page, and periodic refresh.
 const PAGES = {
-  overview: { show: () => { Briefing.teaser(); return Overview.show(); } }, briefing: Briefing, news: News, front: Front, losses: Losses, humanitarian: Humanitarian, justice: Justice,
+  overview: { show: () => { Briefing.teaser(); return Overview.show(); } }, briefing: Briefing, news: News, front: Front, alerts: Alerts, losses: Losses, humanitarian: Humanitarian, justice: Justice,
   sources: { async show() {
     API.get('estimates').then(e => { $('#est-reviewed').textContent = fmtDate(e.lastReviewed); });
     const n = await API.get('news');

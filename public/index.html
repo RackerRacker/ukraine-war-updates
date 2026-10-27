@@ -22,6 +22,7 @@
       <a href="#briefing">Daily Briefing</a>
       <a href="#news">News</a>
       <a href="#front">Front Line</a>
+      <a href="#alerts">Alerts <span class="nav-badge" id="alerts-badge" hidden></span></a>
       <a href="#losses">Losses</a>
       <a href="#humanitarian">Civilians &amp; Aid</a>
       <a href="#justice">War Crimes &amp; Justice</a>
@@ -157,7 +158,8 @@
           <span class="fine" id="front-compare-note"></span>
         </div>
         <div id="front-map" class="map-lg"></div>
-        <p class="fine">Territory data: <a href="https://deepstatemap.live" target="_blank" rel="noopener">DeepStateMap.live</a>, a Ukrainian open-source mapping project, updated about once a day. Markers show places named in the last 14 days of changes.</p>
+        <details class="map-style" id="map-style"></details>
+        <p class="fine">Territory, units, attack directions and airfields: <a href="https://deepstatemap.live" target="_blank" rel="noopener">DeepStateMap.live</a>, a Ukrainian open-source mapping project, updated about once a day. DeepState marks Russian and Belarusian units only; positions are approximate. Yellow dots show places named in the last 14 days of changes. Unit symbols follow NATO style: a diamond is a hostile unit, and the marks above it show its size (II battalion, III regiment, X brigade, XX division, XXXX army). Zoom in to see them.</p>
       </div>
       <aside class="card">
         <h3>Daily change log</h3>
@@ -275,6 +277,55 @@
     </div>
   </section>
 
+  <!-- ============ ALERTS ============ -->
+  <section class="page" id="page-alerts">
+    <div class="split">
+      <div class="alerts-main">
+        <div class="card">
+          <div class="card-head"><h3>Air alerts in Ukraine now</h3><a href="#front">On the map →</a></div>
+          <div id="alerts-active"></div>
+        </div>
+        <div class="card">
+          <h3>Recent alerts and strike reports</h3>
+          <p class="hint">Air alerts come from Ukraine's official alert system. Strike reports are news stories about missile, drone and bomb attacks, sorted by where they hit. They arrive when the news does, so minutes to hours after the event.</p>
+          <ol class="alert-log" id="alerts-log"></ol>
+        </div>
+      </div>
+      <aside class="card" id="alert-settings">
+        <h3>Notification settings</h3>
+        <p class="fine" id="alerts-delivery"></p>
+        <form id="alerts-token-form" autocomplete="off">
+          <label class="field-label" for="alerts-token">alerts.in.ua token</label>
+          <p class="fine" id="alerts-token-state"></p>
+          <input id="alerts-token" type="password" placeholder="Paste your token" spellcheck="false">
+          <div class="row">
+            <button type="submit">Save token</button>
+            <button type="button" id="alerts-token-clear">Remove token</button>
+          </div>
+          <p class="fine">Air alerts need a free token. Request one at <a href="https://alerts.in.ua/api-request" target="_blank" rel="noopener">alerts.in.ua/api-request</a>. It is stored only on this computer and never shown again. Strike reports work without it.</p>
+        </form>
+        <fieldset class="writer" id="alerts-prefs">
+          <legend class="field-label">Notify me about</legend>
+          <label class="check"><input type="checkbox" name="air"> Air alerts starting</label>
+          <label class="check"><input type="checkbox" name="allClear"> Air alerts ending (all clear)</label>
+          <label class="check"><input type="checkbox" name="strikesUa"> Strike reports in Ukraine</label>
+          <label class="check"><input type="checkbox" name="strikesRu"> Strike reports in Russia and occupied areas</label>
+        </fieldset>
+        <details class="regions">
+          <summary class="field-label">Regions for air alerts <span class="fine" id="alerts-regions-note"></span></summary>
+          <div class="region-grid" id="alerts-regions"></div>
+        </details>
+        <div class="quiet">
+          <span class="field-label">Quiet hours</span>
+          <label>from <input type="time" id="quiet-from"></label>
+          <label>to <input type="time" id="quiet-to"></label>
+          <p class="fine">Alerts are still listed here during quiet hours, just not shown as notifications.</p>
+        </div>
+        <div class="row"><button type="button" id="alerts-test">Send a test notification</button></div>
+      </aside>
+    </div>
+  </section>
+
   <!-- ============ SOURCES ============ -->
   <section class="page" id="page-sources">
     <div class="card">
@@ -288,6 +339,8 @@
           <tr><td>Humanitarian funding and donors</td><td><a href="https://fts.unocha.org" target="_blank" rel="noopener">UN OCHA Financial Tracking Service</a></td><td>Checked every 3 h</td></tr>
           <tr><td>Refugees by host country</td><td><a href="https://www.unhcr.org/refugee-statistics/" target="_blank" rel="noopener">UNHCR Refugee Data Finder</a></td><td>Annual figures</td></tr>
           <tr><td>News and analysis</td><td>The feeds listed below</td><td>Every 10 min</td></tr>
+          <tr><td>Air-raid alerts in Ukraine</td><td><a href="https://alerts.in.ua" target="_blank" rel="noopener">alerts.in.ua</a> (needs a free token)</td><td>Every 30 s</td></tr>
+          <tr><td>Strike reports, Ukraine and Russia</td><td>The news feeds, filtered for missile, drone and bomb strikes</td><td>Every 10 min</td></tr>
         </tbody>
       </table></div>
     </div>
@@ -314,7 +367,9 @@
   <script src="js/news.js"></script>
   <script src="js/overview.js"></script>
   <script src="js/briefing.js"></script>
+  <script src="js/mapstyle.js"></script>
   <script src="js/front.js"></script>
+  <script src="js/alerts.js"></script>
   <script src="js/losses.js"></script>
   <script src="js/humanitarian.js"></script>
   <script src="js/justice.js"></script>
