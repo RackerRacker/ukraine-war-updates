@@ -79,11 +79,8 @@ const Alerts = (() => {
       const a = await fetch('/api/alerts').then(r => r.json());
       if (!a.native && lastId != null && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
         const fresh = a.log.filter(e => e.id > lastId && e.notify).reverse();
-        for (const e of fresh.slice(0, 3)) {
-          const n = new Notification(e.title, { body: e.body, tag: 'uwu-' + e.id });
-          if (e.link) n.onclick = () => window.open(e.link, '_blank', 'noopener');
-        }
-        if (fresh.length > 3) new Notification(`${fresh.length - 3} more alerts`, { body: 'See the Alerts page.' });
+        for (const e of fresh.slice(0, 3)) PWA.notify(e.title, { body: e.body, tag: 'uwu-' + e.id, link: e.link });
+        if (fresh.length > 3) PWA.notify(`${fresh.length - 3} more alerts`, { body: 'See the Alerts page.' });
       }
       lastId = a.log[0]?.id ?? 0;
       renderStatus(a);

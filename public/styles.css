@@ -52,6 +52,7 @@ h1 { font-size: 19px; margin: 0; }
 .sub { margin: 0; color: var(--muted); font-size: 13px; }
 .live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #51cf66; margin-right: 4px; animation: pulse 2s infinite; }
 @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .3 } }
+.live.off { background: var(--muted); animation: none; }
 
 #nav { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; align-self: flex-end; max-width: 100%; }
 #nav a {
@@ -67,7 +68,6 @@ h1 { font-size: 19px; margin: 0; }
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
 @media (max-width: 1050px) { .grid-2, .split { grid-template-columns: 1fr; } }
-@media (max-width: 600px) { header, .page { padding-left: 16px; padding-right: 16px; } header { position: static; } }
 
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
 .card h3 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
@@ -235,6 +235,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 24px
 .writer legend { padding: 0; margin-bottom: 6px; }
 .writer .check { align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
 .writer .check .fine { margin: 0; }
+.schedule { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 4px 0; }
+.schedule .fine { width: 100%; margin: 0; }
+.schedule input[type=time] { padding: 3px 8px; }
 
 /* ---------- front map: DeepState points and style panel ---------- */
 .legend .n { color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -284,3 +287,63 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 24px
 .quiet { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-bottom: 12px; font-size: 14px; color: var(--text-2); }
 .quiet .field-label { width: 100%; }
 .quiet .fine { width: 100%; margin: 0; }
+
+/* ---------- phone web app ---------- */
+body.remote .local-only, body:not(.remote) .remote-only { display: none !important; }
+.error-text { color: #ffb4b4; }
+.error-text:empty { display: none; }
+.phone-setup .local-only { display: flex; flex-direction: column; gap: 10px; }
+#phone-pin-form { display: flex; flex-direction: column; gap: 6px; }
+#phone-forget { align-self: flex-start; }
+#phone-pin-form .row { display: flex; gap: 8px; }
+#phone-pin-form input { flex: 1; min-width: 0; max-width: 240px; }
+input.port { width: 100px; }
+.phone-urls { list-style: none; margin: 4px 0 0; padding: 0; }
+.phone-urls li { padding: 3px 0; }
+.phone-urls code { font-size: 15px; user-select: all; }
+.steps { margin: 0 0 10px; padding-left: 20px; color: var(--text-2); font-size: 14px; }
+.steps li { margin-bottom: 6px; }
+footer .local-only { margin: 0 0 8px; font-size: 13px; }
+
+.login-page { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+.login { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 10px; padding: 24px; }
+.login .brand { padding-bottom: 8px; }
+.login input { font-size: 18px; letter-spacing: .2em; }
+.login button { padding: 10px; font-weight: 600; }
+.connect .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.connect .row button { flex: 1; font-weight: 400; }
+
+/* Installed app: keep clear of the status bar, notch and gesture bar. */
+@media (display-mode: standalone) {
+  header { padding-top: max(12px, env(safe-area-inset-top)); }
+  footer { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+}
+
+/* ---------- phone layout (kept last so it wins over the rules above) ---------- */
+@media (max-width: 600px) {
+  header, .page { padding-left: 12px; padding-right: 12px; }
+  .page { padding-top: 12px; }
+  /* Compact header that stays put, so the section tabs are always in reach. */
+  header { gap: 0; padding-top: 8px; }
+  .brand { padding-bottom: 4px; gap: 10px; }
+  .flag { width: 24px; height: 16px; }
+  h1 { font-size: 16px; }
+  .sub { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100vw - 70px); }
+  #nav { margin: 0 -12px; padding: 0 4px; }
+  #nav a { padding: 9px 11px; }
+  html { scroll-padding-top: 100px; }
+  /* Two tiles to a row. */
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tile { padding: 10px 12px; }
+  .tile .value { font-size: 21px; }
+  .tile .delta { font-size: 12px; }
+  .card { padding: 12px; }
+  /* Lists that scroll inside the page: shorter, so a swipe still moves the page around them. */
+  .changes.long, .alert-log { max-height: 50vh; }
+  .story { grid-template-columns: 48px 1fr; gap: 8px; }
+  .loss-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .loss { padding: 8px 10px; gap: 8px; }
+  .loss img { width: 24px; height: 24px; }
+  .loss .v { font-size: 17px; }
+  .story h4 { font-size: 15px; }
+}

@@ -4,3 +4,4 @@ data/cache/
 data/briefings/
 data/settings.json
 data/cli/
+.env

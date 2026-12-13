@@ -23,6 +23,25 @@ Installing on a Mac: open the `.dmg` and drag the app to **Applications**. The a
 
 macOS may also ask once to let the app use its Keychain item, which holds the encrypted API key. Click **Always Allow**. App data lives in `~/Library/Application Support/ukraine-war-updates/data`.
 
+## Run it on a server (web app)
+
+The app can also run around the clock on a server with Docker, as a web app you open from your phone, any browser or the desktop app (**File → Connect to a server…**). The server writes the daily briefing with your Claude CLI at 7:00am Sydney time, and is reachable only on your Tailscale network. See [docker/README.md](docker/README.md).
+
+## Use on your phone
+
+The dashboard also works on a phone, and can be added to the home screen like an app. The computer running the desktop app (or `npm start`) does the work; the phone connects to it.
+
+1. In the app, open **Help → Use on your phone…** (or the link at the bottom of any page).
+2. Set a PIN of at least 6 characters and tick **Allow phones on this network to connect**. The page shows the address to open, such as `http://192.168.0.20:3080`.
+3. On the phone, on the same Wi-Fi, open that address in Chrome (Android) or Safari (iPhone) and enter the PIN. The phone stays signed in.
+4. Add it to the home screen: Chrome menu ⋮ → **Add to home screen**, or Safari Share → **Add to Home Screen**.
+
+Windows may ask whether to let the app through the firewall the first time: allow it on private networks, and make sure your Wi-Fi is set as a private network. After 5 wrong PINs a device is locked out for a minute, then longer. Setting a new PIN signs out every phone. From a phone you can read everything, regenerate the briefing and change notification preferences, but not view or change the API key or alerts token.
+
+**Away from home and offline use:** install [Tailscale](https://tailscale.com) on the computer and the phone, then run `tailscale serve --bg 3080` on the computer and open the `https://…ts.net` address it prints. Over HTTPS the installed app also opens without a connection and shows the last data it loaded. Over plain `http://` on your Wi-Fi it works only while the phone can reach the computer.
+
+Air alerts show as phone notifications while the app is open. Notifications while it is closed (web push) aren't built yet.
+
 ## Run from source
 
 ```
@@ -57,7 +76,7 @@ Claude writes the briefing in one of two ways, chosen under **Daily Briefing →
 - **Anthropic API key** (from console.anthropic.com), or `ANTHROPIC_API_KEY`. In the desktop app the key is encrypted using the OS's built-in protection, and the UI never shows it again.
 - **Automatic** (the default) uses the API key if one is set, otherwise Claude Code.
 
-- Today's briefing is written once, when the app opens, if there isn't one for today yet (by your local date). It is not rewritten while the app stays open; **Regenerate** writes a fresh one at any time. You can turn the automatic briefing off.
+- The server writes a new briefing every day at a time you choose (**Briefing settings**, 07:00 by default, your local time). The app has to be running then; if it wasn't, the briefing is written as soon as it opens later that day. Before that time, the previous day's briefing stays up. If writing fails, it tries again twice, 30 minutes apart. **Regenerate** writes a fresh one at any time. You can turn the daily briefing off.
 - Each briefing is also given the previous one (if it's from the last few days), so it can lead with what has changed and follow up on yesterday's "What to watch".
 - Each briefing reads roughly 20–32k tokens of input. With an API key that typically costs a few cents.
 - With an API key, if the model declines a request, the API retries it on a fallback model (`fallbacks: "default"`).

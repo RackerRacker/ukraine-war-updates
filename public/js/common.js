@@ -26,8 +26,11 @@ const API = {
   cache: {},
   get(name, force = false) {
     if (!force && this.cache[name]) return this.cache[name];
-    const p = fetch('/api/' + name + (force ? '?force=1' : '')).then(r => r.json()).then(j => {
+    const p = fetch('/api/' + name + (force ? '?force=1' : '')).then(async r => {
+      if (r.status === 401) location.replace('/login.html'); // a phone whose sign-in was revoked
+      const j = await r.json();
       if (j && j.error && Object.keys(j).length === 1) throw new Error(j.error);
+      if (r.headers.get('X-UWU-Offline') && j && typeof j === 'object') j.offlineCopy = true; // saved copy from the phone app
       return j;
     });
     this.cache[name] = p.catch(e => { delete this.cache[name]; throw e; });

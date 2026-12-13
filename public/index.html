@@ -2,9 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e1116">
   <title>Ukraine War Updates</title>
   <link rel="icon" href="icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="vendor/leaflet.min.css">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -84,10 +87,11 @@
           <legend class="field-label">Written with</legend>
           <label class="check"><input type="radio" name="writer" value="auto"> Automatic <span class="fine">(API key if set, otherwise Claude Code)</span></label>
           <label class="check"><input type="radio" name="writer" value="api"> Anthropic API key <span class="fine">(a few cents per briefing)</span></label>
-          <label class="check"><input type="radio" name="writer" value="cli"> Claude Code on this computer <span class="fine">(uses its sign-in, e.g. your Pro/Max plan)</span></label>
+          <label class="check"><input type="radio" name="writer" value="cli"> Claude Code CLI <span class="fine">(uses its sign-in, e.g. your Pro/Max plan)</span></label>
           <p class="fine" id="writer-state"></p>
         </fieldset>
-        <form id="key-form" autocomplete="off">
+        <p class="fine remote-only">The API key can only be changed where the app runs: on that computer, or in the server's <code>.env</code> file.</p>
+        <form id="key-form" class="local-only" autocomplete="off">
           <label class="field-label" for="api-key">Anthropic API key</label>
           <p class="fine" id="key-state"></p>
           <input id="api-key" type="password" placeholder="sk-ant-…" spellcheck="false">
@@ -96,7 +100,11 @@
             <button type="button" id="key-clear">Remove key</button>
           </div>
         </form>
-        <label class="check"><input type="checkbox" id="auto-daily"> Write a briefing when the app opens, once a day</label>
+        <div class="schedule">
+          <label class="check"><input type="checkbox" id="auto-daily"> Write a new briefing every day at</label>
+          <input type="time" id="daily-time" required>
+          <p class="fine" id="schedule-state"></p>
+        </div>
         <p class="fine">Get a key at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. It is stored only on this computer and never shown again.</p>
       </aside>
     </div>
@@ -294,7 +302,8 @@
       <aside class="card" id="alert-settings">
         <h3>Notification settings</h3>
         <p class="fine" id="alerts-delivery"></p>
-        <form id="alerts-token-form" autocomplete="off">
+        <p class="fine remote-only">The alerts.in.ua token can only be changed where the app runs: on that computer, or in the server's <code>.env</code> file.</p>
+        <form id="alerts-token-form" class="local-only" autocomplete="off">
           <label class="field-label" for="alerts-token">alerts.in.ua token</label>
           <p class="fine" id="alerts-token-state"></p>
           <input id="alerts-token" type="password" placeholder="Paste your token" spellcheck="false">
@@ -354,7 +363,45 @@
     </div>
   </section>
 
+  <!-- ============ PHONE ============ -->
+  <section class="page" id="page-phone">
+    <div class="grid-2">
+      <div class="card phone-setup">
+        <h3>Use on your phone</h3>
+        <p class="remote-only">You're signed in to the app remotely. Phone access is set up where the app runs: on that computer, or in the server's settings.</p>
+        <div class="local-only">
+          <p class="fine">Your phone can open this dashboard while this app is running and the phone is on the same Wi-Fi. Phones sign in once with a PIN. The API key and alerts token can't be viewed or changed from a phone.</p>
+          <form id="phone-pin-form" autocomplete="off">
+            <label class="field-label" for="phone-pin">PIN</label>
+            <p class="fine" id="phone-pin-state"></p>
+            <div class="row">
+              <input id="phone-pin" type="password" inputmode="numeric" placeholder="New PIN" spellcheck="false" autocomplete="new-password">
+              <button type="submit">Set PIN</button>
+            </div>
+            <p class="fine">Setting a new PIN signs out every phone.</p>
+          </form>
+          <label class="check"><input type="checkbox" id="phone-enabled"> Allow phones on this network to connect</label>
+          <label class="check">Port <input id="phone-port" type="number" min="1024" max="65535" class="port"></label>
+          <p class="fine error-text" id="phone-pin-msg"></p>
+          <div id="phone-status"></div>
+          <button type="button" id="phone-forget" hidden>Sign out all phones</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Install it like an app</h3>
+        <ol class="steps">
+          <li>Turn on phone access here, and open the address shown in Chrome (Android) or Safari (iPhone).</li>
+          <li>Enter your PIN.</li>
+          <li><b>Android:</b> Chrome menu ⋮ → <b>Add to home screen</b>. <b>iPhone:</b> Share → <b>Add to Home Screen</b>.</li>
+        </ol>
+        <p class="fine">The first time, Windows may ask whether to let the app through the firewall: allow it on <b>private networks</b>. Your Wi-Fi must be set as a private network in Windows.</p>
+        <p class="fine"><b>Away from home, and offline use:</b> install <a href="https://tailscale.com" target="_blank" rel="noopener">Tailscale</a> on this computer and the phone, then on this computer run <code>tailscale serve --bg 3080</code> (your port). Open the https address it prints. Over HTTPS the phone app also opens without a connection and shows the last data it loaded. Over plain http on your Wi-Fi it works, but only while it can reach this computer.</p>
+      </div>
+    </div>
+  </section>
+
   <footer>
+    <p class="local-only"><a href="#phone">Use on your phone →</a></p>
     This app pulls together public reporting and data. Figures from parties to the war are claims, not verified facts. News is sorted into categories by keyword, so some stories will be in the wrong category. Always check the original source.
   </footer>
 
@@ -364,6 +411,7 @@
   <script src="vendor/marked.min.js"></script>
   <script src="vendor/purify.min.js"></script>
   <script src="js/common.js"></script>
+  <script src="js/pwa.js"></script>
   <script src="js/news.js"></script>
   <script src="js/overview.js"></script>
   <script src="js/briefing.js"></script>

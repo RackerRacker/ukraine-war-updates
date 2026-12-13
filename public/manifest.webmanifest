@@ -1,0 +1,17 @@
+{
+  "name": "Ukraine War Updates",
+  "short_name": "War Updates",
+  "description": "Daily briefing, front line, losses, civilians, aid, war crimes and live news on the war in Ukraine.",
+  "id": "/",
+  "start_url": "/#overview",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0e1116",
+  "theme_color": "#0e1116",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

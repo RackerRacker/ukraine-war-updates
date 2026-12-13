@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Ukraine War Updates · Connect to a server</title>
+  <link rel="stylesheet" href="../public/styles.css">
+</head>
+<body class="login-page">
+  <form class="card login connect" id="form">
+    <div class="brand">
+      <span class="flag"><i></i><i></i></span>
+      <h1>Connect to a server</h1>
+    </div>
+    <p class="notice error" id="error" hidden></p>
+    <p class="fine">Open the dashboard from your always-on server, so this computer, your phone and any browser share the same data and daily briefings. Nothing runs on this computer while connected.</p>
+    <label class="field-label" for="url">Server address</label>
+    <input id="url" type="text" placeholder="https://ukraine-war-updates.your-tailnet.ts.net" spellcheck="false" autofocus required>
+    <button type="submit">Connect</button>
+    <div class="row">
+      <button type="button" id="retry" hidden>Try again</button>
+      <button type="button" id="local">Run on this computer instead</button>
+    </div>
+    <p class="fine" id="msg">You'll sign in with the server's PIN once.</p>
+  </form>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const $ = s => document.querySelector(s);
+    $('#url').value = q.get('url') || '';
+    if (q.get('error')) { $('#error').textContent = q.get('error'); $('#error').hidden = false; $('#retry').hidden = !q.get('url'); }
+    $('#local').hidden = !q.get('url'); // already running locally
+    $('#form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type=submit]');
+      btn.disabled = true;
+      $('#msg').textContent = 'Checking the server…';
+      const r = await window.uwu.connect($('#url').value.trim()); // on success the app restarts
+      btn.disabled = false;
+      $('#msg').textContent = r?.error || '';
+      $('#msg').classList.toggle('error-text', !!r?.error);
+    });
+    $('#retry').addEventListener('click', () => window.uwu.retry());
+    $('#local').addEventListener('click', () => window.uwu.useLocal());
+  </script>
+</body>
+</html>
