@@ -14,6 +14,7 @@ const briefing = require('./lib/briefing');
 const settings = require('./lib/settings');
 const alerts = require('./lib/alerts');
 const phone = require('./lib/phone');
+const summary = require('./lib/summary');
 
 const SERVER_MODE = process.env.UWU_SERVER === '1';
 // Desktop/local: 127.0.0.1 only, since the server can hold an API key; phones use a separate, PIN-protected listener.
@@ -31,6 +32,7 @@ const routes = {
   '/api/briefing': async q => briefing.status(q.get('date')),
   // A phone shows alerts itself: the desktop's native notifications don't reach it.
   '/api/alerts': async (q, ctx) => ({ ...alerts.status(), ...(ctx.remote && { native: false }) }),
+  '/api/summary': () => summary.getSummary(),
   '/api/client': async (q, ctx) => ({ remote: ctx.remote }),
   '/api/phone': async (q, ctx) => { if (ctx.remote) throw forbidden(); return phoneStatus(); },
 };
@@ -122,7 +124,9 @@ async function handlePhone(req, res) {
     return send(res, 200, { ok: true }, undefined, { 'Set-Cookie': phone.setCookie(phone.issueToken()) });
   }
   if (url.pathname === '/healthz') return send(res, 200, { ok: true });
-  if (phone.authorised(req)) return handle(req, res, { remote: true });
+  // Another app (such as WorldNews) may read the summary, and only that, with its own key.
+  const byKey = req.method === 'GET' && url.pathname === '/api/summary' && summary.authorised(req);
+  if (byKey || phone.authorised(req)) return handle(req, res, { remote: true });
   if (PHONE_PUBLIC.has(url.pathname)) return serveFile(res, url.pathname);
   if (url.pathname.startsWith('/api/')) return send(res, 401, { error: 'Sign in with the PIN first.' });
   serveFile(res, '/login.html', 401); // 401 so the service worker never caches it as the app

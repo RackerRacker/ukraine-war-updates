@@ -156,6 +156,16 @@ This needs the desktop app built from this version of the code (`npm run dist:wi
 - Changing `UWU_PIN` signs out every device.
 - The Claude token, alerts token and API key can only be set in `.env`, never from a browser.
 
+## Show a summary in WorldNews
+
+If [WorldNews](https://github.com/RackerRacker/WorldNews) runs on the same server, its Ukraine page can show the briefing's bottom line, the front line, losses and air alerts from here.
+
+1. Make a key with `openssl rand -hex 32` and put it in this app's `.env` as `UWU_SUMMARY_KEY=…`.
+2. Run `git pull && docker compose up -d --build`. This also creates the private network the two apps share.
+3. Follow "Connect the Ukraine site" in WorldNews's `docker/README.md`, with the same key.
+
+The key can only read the summary. WorldNews has no sign-in, so anyone who can open it sees the summary without your PIN.
+
 ## Troubleshooting
 
 | Problem | Fix |

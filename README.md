@@ -97,9 +97,9 @@ The server only listens on 127.0.0.1, and its write endpoints reject requests fr
 
 ## Files
 
-- `server.js`: HTTP server and API routes (`/api/news`, `/api/front`, `/api/front/geojson`, `/api/losses`, `/api/humanitarian`, `/api/estimates`, `/api/briefing`, `/api/alerts`, `/api/settings`)
+- `server.js`: HTTP server and API routes (`/api/news`, `/api/front`, `/api/front/geojson`, `/api/losses`, `/api/humanitarian`, `/api/estimates`, `/api/briefing`, `/api/alerts`, `/api/summary`, `/api/settings`)
 - `electron/main.js`: desktop app wrapper; `scripts/make-icon.js` generates the icon
-- `lib/`: one module per data source (`news`, `deepstate`, `losses`, `humanitarian`), plus `alerts` (air alerts, strike reports and notifications), `briefing` (prompt and Claude call), `claude-cli` (running the local Claude Code CLI), `settings` (API key, writer choice and alert preferences), `rss` and `util`
+- `lib/`: one module per data source (`news`, `deepstate`, `losses`, `humanitarian`), plus `alerts` (air alerts, strike reports and notifications), `briefing` (prompt and Claude call), `claude-cli` (running the local Claude Code CLI), `settings` (API key, writer choice and alert preferences), `rss`, `summary` (the digest WorldNews reads) and `util`
 - `feeds.js`: news sources. Add a feed by adding an entry.
 - `classify.js`: category keywords and the places used for the news map
 - `data/estimates.json`: **curated figures that need manual updates.** These are official and expert estimates that aren't published as data feeds. Every entry has a date and source link, and the UI shows the date.

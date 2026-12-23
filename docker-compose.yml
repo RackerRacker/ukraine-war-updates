@@ -14,6 +14,12 @@ services:
     volumes:
       - tailscale-state:/var/lib/tailscale
       - ./docker/tailscale-serve.json:/config/serve.json:ro
+    # Lets WorldNews, running on the same server, read /api/summary at http://ukraine-war-updates:3000.
+    networks:
+      default:
+      worldnews:
+        aliases:
+          - ukraine-war-updates
     # Optional: also reach the app on your home network at http://<server-ip>:3000 (no HTTPS there,
     # so the phone app works but can't install or open offline). Remove the # to turn it on.
     # ports:
@@ -36,6 +42,11 @@ services:
     volumes:
       - uwu-data:/data
     restart: unless-stopped
+
+networks:
+  worldnews:
+    name: ukraine-worldnews
+    internal: true # only between the two apps
 
 volumes:
   tailscale-state:
